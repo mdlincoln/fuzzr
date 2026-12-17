@@ -97,17 +97,6 @@ p_fuzz_function <- function(fun, .l, check_args = TRUE, progress = interactive()
   # Ensure .l is a named list of named lists
   is_named_ll(.l)
 
-  # Replace any NULL test values with .null alias.
-  .l <- purrr::map(.l, function(li) {
-    purrr::map(li, function(lli) {
-      if (is.null(lli)) {
-        .null
-      } else {
-        lli
-      }
-    })
-  })
-
   # Warn if combination of tests is potentially massive
   num_tests <- purrr::reduce(purrr::map_int(.l, length), `*`)
   if (num_tests >= 500000) {
@@ -116,17 +105,10 @@ p_fuzz_function <- function(fun, .l, check_args = TRUE, progress = interactive()
       return(NULL)
   }
 
-  # Generate the list of tests to be done
-  test_list <- named_cross_n(.l)
-
-  # After crossing, restore NULL test values
-  test_list <- purrr::modify_depth(test_list, 3, function(x) {
-      if (inherits(x, what = "fuzz-null")) {
-        NULL
-      } else {
-        x
-      }
-    })
+  # Cross indices so the first argument varies fastest and NULL values
+  # stay in their original lists until we retrieve each combination.
+  grid <- expand.grid(lapply(.l, seq_along), KEEP.OUT.ATTRS = FALSE)
+  test_list <- purrr::list_transpose(as.list(grid), simplify = FALSE)
 
   # Create a progress bar, if called for
   if (progress) {
@@ -138,14 +120,11 @@ p_fuzz_function <- function(fun, .l, check_args = TRUE, progress = interactive()
 
   # For each test combination...
   fr <- purrr::map(
-    test_list, function(x) {
+    test_list, function(indices) {
       if (exists("pb")) pb$tick()
 
-      # Extract values for testing
-      arglist <- purrr::map(x, getElement, name = "test_value")
-
-      # Extract names of tests
-      testnames <- purrr::map(x, getElement, name = "test_name")
+      arglist <- purrr::map2(.l, indices, function(tests, i) tests[[i]])
+      testnames <- purrr::map2(.l, indices, function(tests, i) names(tests)[[i]])
 
       # Create a result list with both the results of try_fuzz, as well as a
       # named list pairing argument names with the test names supplied to them
@@ -160,13 +139,6 @@ p_fuzz_function <- function(fun, .l, check_args = TRUE, progress = interactive()
 }
 
 # Internal functions ----
-
-# Pass NULL as a test value
-#
-# Because it is difficult to work with NULLs in lists as required by most of
-# the fuzzr package, this function works as an alias to pass NULL values to
-# function arguments for testing.
-.null <- structure(list(), class = "fuzz-null")
 
 # This set of assertions need to be checked for both functions
 fuzz_asserts <- function(fun, check_args, progress) {
@@ -198,25 +170,6 @@ is_named <- function(x) {
 
 assertthat::on_failure(is_named) <- function(call, env) {
   "Not a completely-named object."
-}
-
-# Cross a list of named lists
-named_cross_n <- function(ll) {
-
-  # Cross the values of the list...
-  crossed_values <- purrr::cross(ll)
-  # ... and then cross the names
-  crossed_names <- purrr::cross(purrr::map(ll, names))
-
-  # Then map through both values and names in order to
-  purrr::map2(crossed_values, crossed_names, function(x, y) {
-    purrr::map2(x, y, function(m, n) {
-      list(
-        test_name = n,
-        test_value = m
-      )
-    })
-  })
 }
 
 # Custom tryCatch/withCallingHandlers function to catch messages, warnings, and

@@ -12,7 +12,7 @@ BugReports: https://github.com/mdlincoln/fuzzr/issues
 Imports: 
     assertthat,
     progress,
-    purrr
+    purrr (>= 1.0.0)
 Suggests: 
     knitr,
     rmarkdown,
