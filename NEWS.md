@@ -1,3 +1,5 @@
+# fuzzr (development version)
+
 # fuzzr 0.2.3
 
 * Restore compatibility with purrr 1.3.0 by replacing the defunct
