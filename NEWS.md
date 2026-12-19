@@ -1,3 +1,9 @@
+# fuzzr 0.2.3
+
+* Restore compatibility with purrr 1.3.0 by replacing the defunct
+  `purrr::cross()` in `p_fuzz_function()`. Test combinations retain their
+  original order and can include `NULL` directly.
+
 # fuzzr 0.2.2
 
 * Modifies test so as to not appear to be doing a logical test on a vector of

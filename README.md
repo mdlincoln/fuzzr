@@ -3,14 +3,7 @@
 
 # fuzzr
 
-[![Project Status: Active - The project has reached a stable, usable
-state and is being actively
-developed.](http://www.repostatus.org/badges/latest/active.svg)](http://www.repostatus.org/#active)
-[![CRAN\_Status\_Badge](http://www.r-pkg.org/badges/version/fuzzr)](https://cran.r-project.org/package=fuzzr)
-[![Travis-CI Build
-Status](https://travis-ci.org/mdlincoln/fuzzr.svg?branch=master)](https://travis-ci.org/mdlincoln/fuzzr)
-[![AppVeyor Build
-Status](https://ci.appveyor.com/api/projects/status/github/mdlincoln/fuzzr?branch=master&svg=true)](https://ci.appveyor.com/project/mdlincoln/fuzzr)
+[![CRAN status](https://www.r-pkg.org/badges/version/fuzzr)](https://CRAN.R-project.org/package=fuzzr)
 
 fuzzr implements some simple [“fuzz
 tests”](https://en.wikipedia.org/wiki/Fuzz_testing) for your R
@@ -20,7 +13,7 @@ how your function reacts.
 ## Installation
 
 ``` r
-install.package("fuzzr")
+install.packages("fuzzr")
 
 # Or, for the development version:
 devtools::install_github("mdlincoln/fuzzr")
@@ -120,4 +113,4 @@ knitr::kable(head(as.data.frame(fuzz_p)))
 
 -----
 
-[Matthew Lincoln](http://matthewlincoln.net)
+[Matthew Lincoln](https://matthewlincoln.net)
